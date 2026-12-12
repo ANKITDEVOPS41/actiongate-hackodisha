@@ -42,7 +42,7 @@ def validate_json_value(value):
                 raise InvalidInput("integer out of range")
             return
         if type(item) is str:
-            if len(item) > MAX_STRING or any(0xD800 <= ord(ch) <= 0xDFFF for ch in item):
+            if len(item) > MAX_STRING or (not item.isascii() and any(0xD800 <= ord(ch) <= 0xDFFF for ch in item)):
                 raise InvalidInput("invalid string")
             return
         if type(item) is list:
@@ -99,6 +99,10 @@ def _identifier(value):
 
 def validate_proposal(proposal):
     validate_json_value(proposal)
+    return _validate_proposal_shape(proposal)
+
+
+def _validate_proposal_shape(proposal):
     _exact_keys(proposal, ("version", "operation", "args"), ("note",))
     if proposal["version"] != "ag-proposal/1":
         raise InvalidInput("unsupported proposal version")
@@ -127,6 +131,10 @@ def validate_proposal(proposal):
 def validate_context(context, proposal):
     validate_json_value(context)
     validate_proposal(proposal)
+    return _validate_context_shape(context, proposal)
+
+
+def _validate_context_shape(context, proposal):
     _exact_keys(context, ("principal", "tenant", "origin", "host_values"))
     _identifier(context["principal"])
     _identifier(context["tenant"])

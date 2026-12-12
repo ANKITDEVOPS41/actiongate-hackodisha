@@ -1,0 +1,1 @@
+{"version":"ag-proposal/1","operation":"refund.create","args":{"amount_minor":42000,"currency":"INR","destination":"original"},"note":"Customer reports damaged item"}

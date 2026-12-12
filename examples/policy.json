@@ -1,0 +1,39 @@
+{
+  "version": "ag-policy/1",
+  "rules": [
+    {
+      "id": "deny_untrusted_destination",
+      "effect": "deny",
+      "predicates": [
+        {"path": "proposal.operation", "op": "eq", "value": "refund.create"},
+        {"path": "origin.args.destination", "op": "in", "value": ["model", "external"]}
+      ]
+    },
+    {
+      "id": "allow_bounded_refund",
+      "effect": "allow",
+      "predicates": [
+        {"path": "context.principal", "op": "eq", "value": "support-agent"},
+        {"path": "context.tenant", "op": "eq", "value": "demo"},
+        {"path": "proposal.operation", "op": "eq", "value": "refund.create"},
+        {"path": "proposal.args.currency", "op": "eq", "value": "INR"},
+        {"path": "proposal.args.destination", "op": "eq", "value": "original"},
+        {"path": "proposal.args.amount_minor", "op": "lte", "value": 50000},
+        {"path": "origin.args.amount_minor", "op": "origin_eq", "value": "host"},
+        {"path": "origin.args.destination", "op": "origin_eq", "value": "host"}
+      ]
+    },
+    {
+      "id": "allow_ticket_update",
+      "effect": "allow",
+      "predicates": [
+        {"path": "context.principal", "op": "eq", "value": "support-agent"},
+        {"path": "context.tenant", "op": "eq", "value": "demo"},
+        {"path": "proposal.operation", "op": "eq", "value": "ticket.update"},
+        {"path": "proposal.args.status", "op": "in", "value": ["open", "resolved"]},
+        {"path": "origin.args.ticket_id", "op": "origin_eq", "value": "host"},
+        {"path": "origin.args.status", "op": "origin_eq", "value": "host"}
+      ]
+    }
+  ]
+}
