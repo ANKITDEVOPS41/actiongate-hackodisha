@@ -39,5 +39,6 @@
   .trace-predicates{padding-top:3px;line-height:1.5}
   .result-panel .hash-row{padding-top:9px;margin-top:8px}
   .attacks-section{padding-top:90px}
-  .lower-grid{padding-top:40px}
+  .lower-grid{padding-top:40px;row-gap:80px}
+  .footer{padding-bottom:320px}
 }
