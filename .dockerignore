@@ -1,0 +1,11 @@
+*
+!requirements.txt
+!actiongate/
+!actiongate/*.py
+!scripts/
+!scripts/benchmark.py
+!examples/
+!examples/policy.json
+!app.py
+!static/
+!static/**
