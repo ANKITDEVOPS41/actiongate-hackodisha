@@ -8,3 +8,36 @@
 @media(max-width:700px){.wrap{width:calc(100% - 32px)}.topbar{height:62px}.topbar-context,.topbar-separator{display:none}.brand{font-size:20px}.source{font-size:9px;text-align:right}.intro{padding:45px 0 41px}h1{font-size:43px}.intro-description{font-size:14px}.workspace-heading,.section-header{align-items:start;flex-direction:column;gap:10px}.workspace-heading h2,.section-header h2{font-size:23px}.work-grid,.lower-grid{grid-template-columns:1fr}.panel{padding:19px}.attack-list{grid-template-columns:1fr 1fr}.attack-btn{min-height:95px}.attacks-section{padding-top:48px}.lower-grid{padding-top:45px}.footer{align-items:start;flex-direction:column;gap:7px;padding-top:40px}.hash-row{gap:7px}.hash-row>span{font-size:9px}.hash-row code{max-width:47%}textarea{min-height:210px}}
 
 .decision[data-decision="deny"]{color:#f2b983}.decision[data-decision="idle"]{color:#bdcbc3;font-size:19px}.trace-rule-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font:11px ui-monospace,Consolas,monospace}.trace-rule-heading span{color:#9aaba3;font-size:10px}.trace-rule.matched .trace-rule-heading span{color:var(--green)}.trace-predicates{padding:7px 0 0;margin:0;list-style:none;color:#a7b8ae;font:10px/1.8 ui-monospace,Consolas,monospace}.audit-item{display:flex;gap:16px}.audit-item code{color:#a3b5aa}
+
+/* Keep the live decision and its input visible together on laptop-height displays. */
+@media (min-width:1061px) and (max-height:900px){
+  .topbar{height:58px}
+  .intro{padding:22px 0 24px;align-items:center}
+  .intro h1{font-size:42px;margin-bottom:8px}
+  .intro h1 br{display:none}
+  .intro h1 span::before{content:" "}
+  .intro .eyebrow{margin-bottom:6px}
+  .intro-description{max-width:700px}
+  .workspace-heading{margin-bottom:12px}
+  .workspace-heading .section-kicker{margin-bottom:5px}
+  .workspace-heading h2{font-size:23px}
+  .work-grid .panel{padding:18px 22px}
+  .work-grid .panel-heading{margin-bottom:12px}
+  .work-grid .panel-kicker{margin-bottom:3px}
+  .select-wrap select{height:38px}
+  .editor-label{margin-top:12px}
+  .proposal-panel textarea{min-height:190px;padding:10px 14px;line-height:1.45}
+  .proposal-panel .action-row{margin-top:10px}
+  .result-panel .result-heading{margin-bottom:8px}
+  .decision-block{min-height:74px;padding:10px 14px}
+  .decision-icon{width:40px;height:40px;font-size:28px}
+  .result-meta,.origin-box{padding:10px 0}
+  .trace-heading{padding-top:10px}
+  .trace-heading p{margin-bottom:4px}
+  .trace-list{max-height:210px}
+  .trace-rule{padding:6px 2px}
+  .trace-predicates{padding-top:3px;line-height:1.5}
+  .result-panel .hash-row{padding-top:9px;margin-top:8px}
+  .attacks-section{padding-top:90px}
+  .lower-grid{padding-top:40px}
+}

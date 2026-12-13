@@ -4,6 +4,7 @@ const byId = (id) => document.getElementById(id);
 const state = {
   scenarios: [], attacks: [], defaultPolicy: null, limit: 50000,
   requireTrusted: true, lastAction: { type: "scenario", id: "safe_refund" },
+  lastScenario: "safe_refund",
   lastResult: null, entries: [], head: "0".repeat(64), busy: false,
 };
 
@@ -79,6 +80,25 @@ function policyForSimulation() {
 function renderProposal(proposal) {
   byId("proposal-input").value = typeof proposal === "string"
     ? proposal : JSON.stringify(proposal, null, 2);
+}
+
+function showActionSelection(action) {
+  const select = byId("scenario-select");
+  const previous = select.querySelector("option[data-current-action]");
+  if (previous) previous.remove();
+  if (action.type === "scenario") {
+    state.lastScenario = action.id;
+    select.value = action.id;
+    return;
+  }
+  const attack = state.attacks.find((item) => item.id === action.id);
+  const label = action.type === "attack" && attack ? "Attack · " + attack.title : "Edited JSON";
+  const option = make("option", "", label);
+  option.value = "__current_action__";
+  option.disabled = true;
+  option.dataset.currentAction = "true";
+  select.append(option);
+  select.value = option.value;
 }
 
 function clearResult() {
@@ -177,6 +197,11 @@ async function appendAudit(trace) {
 
 async function evaluateAction(action, replaceEditor = true) {
   if (state.busy || !state.defaultPolicy) return;
+  showActionSelection(action);
+  if (action.type === "attack") renderProposal("");
+  clearResult();
+  text("decision", "Evaluating…");
+  text("decision-reason", "Waiting for the current evaluation.");
   busy(true);
   error("");
   text("source", "Evaluating…");
@@ -225,12 +250,24 @@ function selectedScenario() {
 function setupControls() {
   byId("scenario-select").addEventListener("change", () => {
     const scenario = selectedScenario();
-    if (scenario) renderProposal(scenario.proposal);
+    if (!scenario) return;
+    renderProposal(scenario.proposal);
     evaluateAction({ type: "scenario", id: scenario.id });
   });
-  byId("evaluate-btn").addEventListener("click", () =>
-    evaluateAction({ type: "scenario", id: byId("scenario-select").value }));
+  byId("evaluate-btn").addEventListener("click", () => {
+    const scenario = state.scenarios.find((item) => item.id === state.lastScenario);
+    if (!scenario) return;
+    renderProposal(scenario.proposal);
+    evaluateAction({ type: "scenario", id: scenario.id });
+  });
   byId("custom-btn").addEventListener("click", () => evaluateAction({ type: "custom" }, false));
+  byId("proposal-input").addEventListener("input", () => {
+    state.lastAction = { type: "custom" };
+    showActionSelection(state.lastAction);
+    clearResult();
+    text("decision-reason", "The proposal changed. Evaluate the edited JSON to see its decision.");
+    error("");
+  });
   byId("policy-enabled").addEventListener("change", (event) => {
     state.requireTrusted = event.target.checked;
     setPolicyStatus();
