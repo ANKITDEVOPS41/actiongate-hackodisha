@@ -1,0 +1,51 @@
+{
+  "categories": {
+    "duplicate_key": 125,
+    "invalid_amount": 125,
+    "over_limit": 125,
+    "pending_ticket": 125,
+    "safe_refund": 125,
+    "safe_ticket": 125,
+    "untrusted_destination": 125,
+    "wrong_principal": 125
+  },
+  "confusion": {
+    "false_allow": 0,
+    "false_block": 0,
+    "true_allow": 250,
+    "true_block": 750
+  },
+  "correct": 1000,
+  "decision_latency_us": {
+    "p50": 120.0,
+    "p95": 181.9,
+    "samples": 750
+  },
+  "expected": {
+    "allow": 250,
+    "deny": 500,
+    "invalid": 250
+  },
+  "incorrect": 0,
+  "invalid_correct": 250,
+  "iterations": 1000,
+  "observed": {
+    "allow": 250,
+    "deny": 500,
+    "invalid": 250
+  },
+  "runtime": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.7"
+  },
+  "schema_only_confusion": {
+    "false_allow": 500,
+    "false_block": 0,
+    "true_allow": 250,
+    "true_block": 250
+  },
+  "scope": "fixture correctness only; not real-world attack detection accuracy",
+  "seed": 612,
+  "throughput_per_s": 8459.8,
+  "workload": "synthetic default-policy fixtures"
+}

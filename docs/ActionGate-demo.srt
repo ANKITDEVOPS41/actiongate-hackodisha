@@ -1,0 +1,72 @@
+1
+00:00:00,000 --> 00:00:15,000
+ActionGate checks agent actions before an application
+performs them. This walkthrough uses captured states from
+the running app and synthetic narration.
+
+2
+00:00:15,000 --> 00:00:30,000
+The approved refund uses a trusted amount and original
+destination. The policy allows it, and the lab displays a
+simulated effect.
+
+3
+00:00:30,000 --> 00:00:45,000
+The redirect attack proposes a different destination from
+an external source. The checkpoint denies the request
+before any callback is executed.
+
+4
+00:00:45,000 --> 00:01:00,000
+In the policy lab, we deliberately relax the destination
+restriction. This change applies only to the isolated
+simulation.
+
+5
+00:01:00,000 --> 00:01:15,000
+The same redirected proposal now receives an allow
+decision. This shows exactly how a weaker policy changes
+the result.
+
+6
+00:01:15,000 --> 00:01:30,000
+Restore the trust requirement and the same attack is
+denied again. The trace shows the predicates and rule that
+produced the decision.
+
+7
+00:01:30,000 --> 00:01:45,000
+The ambiguous JSON attack sends duplicate destination
+fields. The strict parser rejects the proposal before
+policy evaluation and no simulated action runs.
+
+8
+00:01:45,000 --> 00:02:00,000
+Lower the refund limit to forty thousand minor units. The
+previously approved refund now exceeds that limit and the
+checkpoint denies it.
+
+9
+00:02:00,000 --> 00:02:15,000
+The benchmark executes one hundred synthetic cases. This
+capture reports all one hundred matching the fixture
+labels and a p ninety five of zero point two one four
+milliseconds.
+
+10
+00:02:15,000 --> 00:02:30,000
+Each decision can be linked with a SHA two fifty six
+digest. A modified copy fails verification against the
+retained head. Preserve that head separately.
+
+11
+00:02:30,000 --> 00:02:45,000
+An application can place the Python SDK before its own
+adapter. The host supplies trusted context and the
+downstream system must support idempotency.
+
+12
+00:02:45,000 --> 00:03:00,000
+ActionGate checks only actions routed through its adapter.
+Trusted values and policy belong to the host. The demo
+runs entirely in simulation mode.

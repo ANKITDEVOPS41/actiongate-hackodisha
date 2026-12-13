@@ -57,3 +57,7 @@ The public lab has no authentication or external action execution. Configure app
 Optional container configuration is available with `docker compose config` and `docker compose up --build`. The host binds to loopback on port 8080 by default. Set `ACTIONGATE_HOST_PORT` to select another host port. Docker is not required for local or native Render operation.
 
 See [PRD.md](PRD.md) for full contracts and limitations, and [Research.md](Research.md) for the event research and concept selection.
+
+## Recorded demo and benchmark
+
+The [three-minute walkthrough](docs/ActionGate-demo.mp4) uses edited captures of actual application interactions with synthetic narration. [Captions](docs/ActionGate-demo.srt) are approximate. The [saved benchmark](benchmark.json) records a measured 1,000-case synthetic run on the indicated machine and Python version. Rerun the benchmark on your own machine for current timings.
