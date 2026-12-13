@@ -3,14 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ActionGate</title>
+  <meta name="theme-color" content="#101419">
+  <title>ActionGate — inspect the action</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>ActionGate</h1>
-    <p>Simulation workspace is being prepared.</p>
-  </main>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="ActionGate home">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>actiongate<span class="brand-dot">.</span></span>
+    </a>
+    <span class="topbar-separator" aria-hidden="true"></span>
+    <span class="topbar-context">Agent action control</span>
+    <span id="source" class="source"><span class="pulse" aria-hidden="true"></span>Connecting to simulation</span>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-copy">
+      <p class="eyebrow"><span class="eyebrow-line"></span> Action checkpoint</p>
+      <h1 id="page-title">The moment before<br><span>an agent acts.</span></h1>
+      <p class="intro-description">Inspect a tool call, apply your policy, and see exactly why an action is allowed or blocked.</p>
+    </div>
+    <div class="intro-aside">
+      <div class="orbit-icon" aria-hidden="true"><span></span><span></span><b></b></div>
+      <div><strong>Decisions you can inspect</strong><p>Every result is evaluated live against explicit rules.</p></div>
+    </div>
+  </section>
+
+  <div id="api-error" class="alert" role="alert" hidden></div>
+
+  <section class="workspace" id="workspace" aria-label="Action checkpoint workspace">
+    <div class="workspace-heading">
+      <div><p class="section-kicker">LIVE WORKSPACE</p><h2>Put the checkpoint to work</h2></div>
+      <p class="workspace-note"><span class="status-dot"></span>Simulation · no external actions</p>
+    </div>
+    <div class="work-grid">
+      <article class="panel proposal-panel">
+        <div class="panel-heading">
+          <div><p class="panel-kicker">PROPOSED ACTION</p><h3>Inspect a tool call</h3></div>
+          <span class="outline-chip">JSON</span>
+        </div>
+        <label class="field-label" for="scenario-select">Example scenario</label>
+        <div class="select-wrap"><select id="scenario-select" aria-label="Example scenario"><option>Loading scenarios…</option></select></div>
+        <div class="editor-label"><label class="field-label" for="proposal-input">Action proposal</label><span>Editable JSON</span></div>
+        <textarea id="proposal-input" spellcheck="false" aria-describedby="proposal-help" placeholder="Loading proposal…"></textarea>
+        <p id="proposal-help" class="field-hint">Custom fields are treated as model-origin input.</p>
+        <div class="action-row">
+          <button class="btn primary" id="evaluate-btn" type="button">Run scenario <span aria-hidden="true">↗</span></button>
+          <button class="btn secondary" id="custom-btn" type="button">Evaluate edited JSON</button>
+        </div>
+      </article>
+
+      <article class="panel result-panel">
+        <div class="panel-heading result-heading">
+          <div><p class="panel-kicker">CHECKPOINT VERDICT</p><h3>Decision</h3></div>
+          <span class="outline-chip live-chip"><span class="status-dot"></span> LIVE</span>
+        </div>
+        <div class="decision-block" aria-live="polite">
+          <span class="decision-icon" aria-hidden="true">◇</span>
+          <div><p class="decision-label">POLICY RESULT</p><strong id="decision" class="decision">Awaiting evaluation</strong><p id="decision-reason" class="decision-reason">Run a scenario to inspect the decision.</p></div>
+        </div>
+        <div class="result-meta">
+          <div><span>EVALUATION TIME</span><strong id="elapsed">—</strong></div>
+          <div><span>SIMULATED EFFECT</span><strong id="simulation">—</strong></div>
+        </div>
+        <div class="origin-box"><span class="field-label">FIELD ORIGIN</span><div id="origin" class="origin-values">—</div></div>
+        <div class="trace-heading"><div><span class="field-label">RULE TRACE</span><p>Predicates evaluated in order</p></div><span class="trace-sign" aria-hidden="true">⌁</span></div>
+        <div id="trace-list" class="trace-list"><p class="empty-state">The decision path will appear here.</p></div>
+        <div class="hash-row"><span>DECISION SHA-256</span><code id="decision-hash">—</code><button type="button" class="link-btn" id="export-btn">Export JSON ↗</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="attacks-section" aria-labelledby="attack-title">
+    <div class="section-header">
+      <div><p class="section-kicker">ADVERSARIAL TESTS</p><h2 id="attack-title">Challenge the boundary.</h2><p>Send a live attack through the same parser and policy engine.</p></div>
+      <span class="outline-chip">REAL EVALUATIONS</span>
+    </div>
+    <div id="attack-list" class="attack-list"><p class="empty-state">Loading attack tests…</p></div>
+  </section>
+
+  <section class="lower-grid" aria-label="Policy and evidence">
+    <article class="panel policy-panel">
+      <div class="panel-heading">
+        <div><p class="panel-kicker">POLICY LAB</p><h3>Change the rules</h3></div>
+        <span class="outline-chip">SIMULATION ONLY</span>
+      </div>
+      <p class="panel-copy">Adjust the refund limit and rerun the selected scenario. Policy changes apply to this simulation.</p>
+      <div class="toggle-row">
+        <div><label for="policy-enabled">Require trusted refund destination</label><p>Uncheck to relax this simulation rule</p></div>
+        <label class="switch"><input id="policy-enabled" type="checkbox" checked><span aria-hidden="true"></span></label>
+      </div>
+      <label class="field-label" for="limit-input">MAXIMUM REFUND <span class="units">IN MINOR UNITS · ₹1 = 100</span></label>
+      <div class="policy-input-row"><input id="limit-input" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="50000"><button class="btn primary" id="apply-policy" type="button">Apply &amp; run</button></div>
+      <div class="policy-footer"><button type="button" id="reset-policy" class="link-btn">Reset policy</button><span id="policy-status" role="status">Default policy · simulation</span></div>
+      <div class="hash-row"><span>POLICY SHA-256</span><code id="policy-hash">—</code></div>
+    </article>
+
+    <article class="panel benchmark-panel">
+      <div class="panel-heading">
+        <div><p class="panel-kicker">MEASURED LOCALLY</p><h3>Performance &amp; proof</h3></div>
+        <span class="metric-icon" aria-hidden="true">↗</span>
+      </div>
+      <p class="panel-copy">Run a fresh synthetic workload through the parser and policy engine. Timings and classifications are measured on the server.</p>
+      <button type="button" class="btn secondary wide" id="benchmark-btn">Run 100 evaluations <span aria-hidden="true">↗</span></button>
+      <div id="benchmark-result" class="benchmark-result" role="status"><p class="empty-state">Results appear after the benchmark runs.</p></div>
+      <p class="footnote">Fixture results describe this test workload. They do not estimate real-world attack detection.</p>
+    </article>
+
+    <article class="panel audit-panel">
+      <div class="panel-heading">
+        <div><p class="panel-kicker">TRACE INTEGRITY</p><h3>Audit chain</h3></div>
+        <span class="outline-chip">SHA-256</span>
+      </div>
+      <p class="panel-copy">Each decision can be linked to the previous one. Retain the head separately to detect a changed or truncated chain.</p>
+      <div id="audit-list" class="audit-list"><p class="empty-state">No decisions recorded yet.</p></div>
+      <div class="hash-row audit-hash"><span>CHAIN HEAD</span><code id="audit-head">—</code></div>
+      <div class="audit-actions">
+        <button type="button" id="audit-verify" class="btn secondary compact">Verify chain</button>
+        <button type="button" id="audit-tamper" class="btn secondary compact">Test tampering</button>
+        <button type="button" id="audit-reset" class="link-btn">Clear</button>
+      </div>
+      <p id="audit-result" class="footnote" role="status">Hashes provide consistency checks and do not authenticate the author.</p>
+    </article>
+
+    <article class="panel integration-panel">
+      <div class="panel-heading">
+        <div><p class="panel-kicker">FOR DEVELOPERS</p><h3>Put it in the path</h3></div>
+        <span class="outline-chip">PYTHON SDK</span>
+      </div>
+      <p class="panel-copy">Wrap your application-owned adapter with a reviewed policy and independently trusted context.</p>
+      <div class="code-shell"><div class="code-head"><span>INTEGRATION</span><button type="button" id="copy-code" class="link-btn">Copy</button></div><pre><code id="integration-code">from actiongate import Gate, load_policy
+gate = Gate(load_policy("./examples/policy.json"), ledger_path="./private/actiongate.sqlite3")
+result = gate.run(proposal, trusted_context, key=request_id, callback=issue_refund)</code></pre></div>
+      <p class="footnote">Your application supplies the proposal, trusted context, request ID and adapter. Only mediated calls are checked.</p>
+    </article>
+  </section>
+</main>
+<footer class="wrap footer"><span class="footer-brand">actiongate<span class="brand-dot">.</span></span><span>Explicit policy. Inspectable decisions.</span><span>Simulation · No external actions</span></footer>
 </body>
 </html>
+
