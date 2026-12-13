@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from actiongate.policy import evaluate, load_policy
-from actiongate.schema import InvalidInput, MAX_BODY, parse_json
+from actiongate.schema import InvalidInput, MAX_BODY, MAX_TRACE_BODY, parse_json, parse_trace_json
 from actiongate.trace import verify_trace
 
 
@@ -17,11 +17,12 @@ def main():
     check.add_argument("--context", required=True)
     commands.add_parser("verify")
     args = parser.parse_args()
-    data = parse_json(sys.stdin.buffer.read(MAX_BODY + 1))
     if args.command == "verify":
+        data = parse_trace_json(sys.stdin.buffer.read(MAX_TRACE_BODY + 1))
         verified = verify_trace(data)
         print(json.dumps({"valid": verified}, separators=(",", ":")))
         return 0 if verified else 3
+    data = parse_json(sys.stdin.buffer.read(MAX_BODY + 1))
     context = parse_json(Path(args.context).read_bytes())
     trace = evaluate(load_policy(args.policy), data, context)
     print(json.dumps(trace, sort_keys=True, separators=(",", ":")))

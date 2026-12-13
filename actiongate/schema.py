@@ -4,6 +4,7 @@ import re
 
 
 MAX_BODY = 16_384
+MAX_TRACE_BODY = 65_536
 MAX_DEPTH = 12
 MAX_STRING = 1_024
 MIN_INTEGER = -(2**63)
@@ -30,51 +31,93 @@ def _reject_number(_):
     raise InvalidInput("floating-point and non-finite numbers are not allowed")
 
 
-def validate_json_value(value):
-    """Validate the restricted JSON domain, including caller-supplied objects."""
+def _validated_json(value, max_bytes, copy_value):
+    """Validate bounded JSON, optionally isolating it from caller mutation."""
+    minimum_bytes = 0
+
     def walk(item, depth):
+        nonlocal minimum_bytes
         if depth > MAX_DEPTH:
             raise InvalidInput("JSON nesting too deep")
-        if item is None or type(item) is bool:
-            return
-        if type(item) is int:
+        if item is None:
+            minimum_bytes += 4
+        elif type(item) is bool:
+            minimum_bytes += 4 if item else 5
+        elif type(item) is int:
             if not MIN_INTEGER <= item <= MAX_INTEGER:
                 raise InvalidInput("integer out of range")
-            return
-        if type(item) is str:
+            minimum_bytes += len(str(item))
+        elif type(item) is str:
             if len(item) > MAX_STRING or (not item.isascii() and any(0xD800 <= ord(ch) <= 0xDFFF for ch in item)):
                 raise InvalidInput("invalid string")
-            return
+            # Every scalar takes at least one byte in the JSON string.
+            minimum_bytes += len(item) + 2
+        elif type(item) is list:
+            minimum_bytes += 2 + max(len(item) - 1, 0)
+        elif type(item) is dict:
+            # Each entry contributes a colon, plus commas between entries.
+            minimum_bytes += 2 + len(item) + max(len(item) - 1, 0)
+        else:
+            raise InvalidInput("unsupported JSON value")
+
+        if minimum_bytes > max_bytes:
+            raise InvalidInput("JSON exceeds size limit")
         if type(item) is list:
+            if copy_value:
+                return [walk(child, depth + 1) for child in item]
             for child in item:
                 walk(child, depth + 1)
-            return
-        if type(item) is dict:
+        elif type(item) is dict:
+            copied = {} if copy_value else None
             for key, child in item.items():
                 if type(key) is not str:
                     raise InvalidInput("object keys must be strings")
                 walk(key, depth + 1)
-                walk(child, depth + 1)
-            return
-        raise InvalidInput("unsupported JSON value")
+                result = walk(child, depth + 1)
+                if copy_value:
+                    copied[key] = result
+            if copy_value:
+                return copied
+        return item
 
-    walk(value, 0)
     try:
-        encoded = json.dumps(value, ensure_ascii=True, separators=(",", ":"), allow_nan=False).encode()
-    except (ValueError, RecursionError, UnicodeError) as exc:
+        snapshot = walk(value, 0)
+        encoded = json.dumps(snapshot, sort_keys=copy_value, ensure_ascii=True,
+                             separators=(",", ":"), allow_nan=False).encode()
+    except (ValueError, RecursionError, UnicodeError, RuntimeError) as exc:
         raise InvalidInput("invalid JSON value") from exc
-    if len(encoded) > MAX_BODY:
+    if len(encoded) > max_bytes:
         raise InvalidInput("JSON exceeds size limit")
+    return snapshot, encoded
+
+
+def validate_json_value(value, *, max_bytes=MAX_BODY):
+    """Validate the restricted JSON domain, including caller-supplied objects."""
+    _validated_json(value, max_bytes, False)
     return value
+
+
+def snapshot_json(value):
+    """Return an isolated validated JSON copy and its canonical bytes."""
+    return _validated_json(value, MAX_BODY, True)
 
 
 def parse_json(raw):
     """Decode at most 16 KiB of UTF-8 JSON without duplicate or exotic values."""
+    return _parse_json(raw, MAX_BODY)
+
+
+def parse_trace_json(raw):
+    """Decode an exported decision trace, capped separately at 64 KiB."""
+    return _parse_json(raw, MAX_TRACE_BODY)
+
+
+def _parse_json(raw, max_bytes):
     if not isinstance(raw, (bytes, str)):
         raise InvalidInput("JSON must be bytes or text")
     try:
         encoded = raw.encode("utf-8") if isinstance(raw, str) else raw
-        if len(encoded) > MAX_BODY:
+        if len(encoded) > max_bytes:
             raise InvalidInput("JSON exceeds size limit")
         value = json.loads(
             encoded.decode("utf-8"),
@@ -82,7 +125,7 @@ def parse_json(raw):
             parse_float=_reject_number,
             parse_constant=_reject_number,
         )
-        return validate_json_value(value)
+        return validate_json_value(value, max_bytes=max_bytes)
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise InvalidInput("invalid JSON") from exc
 

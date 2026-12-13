@@ -1,6 +1,9 @@
+import json
 import unittest
+from unittest.mock import patch
 
-from actiongate.schema import InvalidInput, parse_json, validate_context, validate_json_value, validate_proposal
+from actiongate.schema import (InvalidInput, parse_json, snapshot_json, validate_context,
+                               validate_json_value, validate_proposal)
 
 
 REFUND = {"version": "ag-proposal/1", "operation": "refund.create",
@@ -26,6 +29,23 @@ class StrictJson(unittest.TestCase):
             with self.subTest(kind=type(value)), self.assertRaises(InvalidInput):
                 validate_json_value(value)
         self.assertEqual(parse_json(b'{"hello":[1,true,null]}'), {"hello": [1, True, None]})
+
+    def test_oversized_native_container_is_rejected_before_serializing(self):
+        with patch("actiongate.schema.json.dumps", side_effect=AssertionError("must not serialize")):
+            with self.assertRaises(InvalidInput):
+                validate_json_value([0] * 20_000)
+
+    def test_snapshot_is_detached_and_canonical(self):
+        source = {"z": [{"é": "text", "a": True}], "a": {"amount": 42}}
+        frozen, encoded = snapshot_json(source)
+        self.assertEqual(encoded, json.dumps(source, sort_keys=True, ensure_ascii=True,
+                                             separators=(",", ":"), allow_nan=False).encode())
+        source["z"][0]["é"] = "changed"
+        source["a"]["amount"] = 99
+        self.assertEqual(frozen["z"][0]["é"], "text")
+        self.assertEqual(frozen["a"]["amount"], 42)
+        with self.assertRaises(InvalidInput):
+            snapshot_json({"x": [float("nan")]})
 
     def test_proposal_types_and_fields(self):
         self.assertEqual(validate_proposal(REFUND), REFUND)

@@ -5,7 +5,7 @@ import json
 import re
 
 from .schema import (InvalidInput, ORIGINS, _validate_context_shape,
-                     _validate_proposal_shape, parse_json, validate_json_value)
+                     _validate_proposal_shape, parse_json, snapshot_json, validate_json_value)
 from .trace import decision_digest
 
 
@@ -102,15 +102,10 @@ def _lookup(path, proposal, context):
 
 def evaluate(policy, proposal, context):
     """Evaluate validated snapshots and return a reproducible decision trace."""
-    # Canonical JSON round-trips isolate the evaluation from mutable caller objects.
-    from .trace import canonical_bytes
-
-    policy_bytes = canonical_bytes(policy)
-    # Validate the serialized snapshot too. A caller could mutate its source
-    # objects between the initial traversal and serialization.
-    policy = parse_json(policy_bytes)
-    proposal = parse_json(canonical_bytes(proposal))
-    context = parse_json(canonical_bytes(context))
+    # Validate and isolate each input in a single traversal before evaluation.
+    policy, policy_bytes = snapshot_json(policy)
+    proposal, _ = snapshot_json(proposal)
+    context, _ = snapshot_json(context)
     _validate_policy_shape(policy)
     _validate_proposal_shape(proposal)
     _validate_context_shape(context, proposal)
